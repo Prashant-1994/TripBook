@@ -1,0 +1,30 @@
+@import "tailwindcss";
+
+@theme {
+  --color-sand: #F4ECDC;
+  --color-paper: #FFFBF3;
+  --color-ink: #1E2B2F;
+  --color-ink-2: #46555A;
+  --color-ink-3: #5C6A6D;
+  --color-line: #E2D6BF;
+  --color-line-2: #D5C7AC;
+  --color-teal: #0E6B66;
+  --color-teal-dark: #0A4F4B;
+  --color-teal-tint: #E3F0EC;
+  --color-clay: #E07A4F;
+  --color-clay-tint: #F7E1D4;
+  --color-clay-ink: #8A3518;
+  --color-sea: #D7E4E0;
+  --color-land: #EFE6D2;
+  --color-veg: #2E7D32;
+  --color-nonveg: #A1361C;
+  --font-serif: "Fraunces", Georgia, serif;
+  --font-sans: "Inter", system-ui, sans-serif;
+}
+
+@layer base {
+  html, body { background: var(--color-sand); color: var(--color-ink); font-family: var(--font-sans); }
+  a { color: var(--color-teal); }
+  a:hover { color: var(--color-teal-dark); }
+  :focus-visible { outline: 2px solid var(--color-teal); outline-offset: 2px; }
+}
