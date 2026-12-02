@@ -86,6 +86,15 @@ export interface Restaurant extends Photo {
   note?: string | null;
 }
 
+/** Links a dish to the restaurants that serve it (read both ways). */
+export interface DishRestaurant {
+  dish_id: string;
+  restaurant_id: string;
+  note?: string | null;
+  price_local?: number | null;
+  is_signature: boolean;
+}
+
 export interface Hotel {
   id: string;
   city_id: string;
@@ -165,6 +174,7 @@ export interface CountryBundle {
   places: Place[];
   dishes: Dish[];
   restaurants: Restaurant[];
+  dishRestaurants: DishRestaurant[];
   hotels: Hotel[];
   listItems: ListItem[];
   templates: Template[];

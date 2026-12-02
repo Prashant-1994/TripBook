@@ -93,22 +93,47 @@ function GuideBody({ trip, b, cuisines, rates }: { trip: TripSettings; b: Countr
   );
 }
 
+// Light fills so the dark pin numbers stay readable on every day's colour.
+const DAY_COLORS = ['#E07A4F', '#8EC5E8', '#E9C46A', '#9BD3AE', '#C3B1E1', '#F2A7B8', '#D9C49A'];
+const dayColor = (i: number) => DAY_COLORS[i % DAY_COLORS.length];
+
 function PlanSection({ plan, trip, b, rates }: { plan: Plan; trip: TripSettings; b: CountryBundle; rates: FxRate[] }) {
-  const [sel, setSel] = useState(0);
-  const day = plan.days[sel] ?? plan.days[0];
-  const pins = useMemo(() => (day?.items ?? []).map((it, i) => ({
-    id: it.place.id, lat: it.place.lat, lng: it.place.lng, label: it.place.star ? '★' : String(i + 1),
-    title: `${i + 1}. ${it.place.name}`, star: it.place.star, active: true,
-  })), [day]);
+  const [sel, setSel] = useState<number | 'all'>(0);
+  const small = typeof window !== 'undefined' && window.innerWidth < 640;
+  const pins = useMemo(() => {
+    const days = sel === 'all' ? plan.days : plan.days.filter((d) => d.index === sel);
+    return days.flatMap((d) => d.items.map((it, i) => ({
+      id: `${d.index}-${it.place.id}`, lat: it.place.lat, lng: it.place.lng,
+      label: sel === 'all' ? String(d.index + 1) : String(i + 1),
+      title: sel === 'all' ? `Day ${d.index + 1}: ${it.place.name}` : `${i + 1}. ${it.place.name}`,
+      star: it.place.star, active: true, color: dayColor(d.index),
+    })));
+  }, [plan, sel]);
   const foodWalk = b.tours[0];
+  const tab = (on: boolean) => `min-h-11 rounded-full px-4 text-sm font-semibold border ${on ? 'border-ink bg-ink text-sand' : 'border-line-2 bg-white text-ink'}`;
 
   return (
     <section id="plan" className="mx-auto max-w-6xl scroll-mt-16 px-5 pb-14 pt-6 sm:px-8">
+      <div className="mb-4 flex flex-wrap items-center gap-2" role="group" aria-label="Map view">
+        <button type="button" aria-pressed={sel !== 'all'} onClick={() => setSel(sel === 'all' ? 0 : sel)} className={tab(sel !== 'all')}>One day at a time</button>
+        <button type="button" aria-pressed={sel === 'all'} onClick={() => setSel('all')} className={tab(sel === 'all')}>All days on one map</button>
+      </div>
       <div className="flex flex-wrap gap-5">
         <div className="min-w-0 flex-[999_1_520px]">
           <div className="sm:sticky sm:top-20">
-            <MapView pins={pins} height={typeof window !== 'undefined' && window.innerWidth < 640 ? 320 : 520} ariaLabel={`Map of day ${sel + 1}`} />
-            <p className="mt-2 text-[13px] text-ink-3">Showing day {sel + 1}. Tap another day to move the map.</p>
+            <MapView pins={pins} height={small ? 320 : 520} ariaLabel={sel === 'all' ? 'Map of every stop in the trip' : `Map of day ${sel + 1}`} />
+            {sel === 'all' ? (
+              <div className="mt-2 flex flex-wrap gap-x-4 gap-y-1 text-[13px] text-ink-2">
+                {plan.days.map((d) => (
+                  <span key={d.index} className="inline-flex items-center gap-1.5">
+                    <span className="h-3 w-3 rounded-full border border-ink" style={{ background: dayColor(d.index) }} />Day {d.index + 1}
+                  </span>
+                ))}
+                <span>· square pins = best sights</span>
+              </div>
+            ) : (
+              <p className="mt-2 text-[13px] text-ink-3">Showing day {sel + 1}. Tap another day to move the map, or switch to all days.</p>
+            )}
           </div>
         </div>
         <ol className="flex min-w-0 flex-[1_1_380px] flex-col gap-2.5">
@@ -116,8 +141,9 @@ function PlanSection({ plan, trip, b, rates }: { plan: Plan; trip: TripSettings;
             const on = d.index === sel;
             return (
               <li key={d.index}>
-                <button type="button" aria-expanded={on} onClick={() => setSel(d.index)}
+                <button type="button" aria-expanded={on} onClick={() => setSel(on ? 'all' : d.index)}
                   className={`flex w-full items-start gap-3.5 rounded-xl border px-4 py-3 text-left ${on ? 'border-ink bg-white' : 'border-line bg-paper'}`}>
+                  <span className="mt-1 h-3 w-3 flex-none rounded-full border border-ink" style={{ background: dayColor(d.index) }} aria-hidden="true" />
                   <span className="w-14 flex-none">
                     <span className="block text-xs font-semibold text-ink-3">DAY {d.index + 1}</span>
                     <span className="block text-[13px] font-semibold">{shortDate(dayDate(trip, d.index)).replace(/^\w+ /, '')}</span>
@@ -134,11 +160,11 @@ function PlanSection({ plan, trip, b, rates }: { plan: Plan; trip: TripSettings;
                       const isWalk = foodWalk && foodWalk.place_id === it.place.id;
                       return (
                         <div key={it.place.id} className="flex gap-3 border-b border-land pb-2.5 last:border-0 last:pb-0">
-                          <span className={`mt-0.5 flex h-6 w-6 flex-none items-center justify-center text-xs font-semibold ${it.place.star ? 'rounded-md' : 'rounded-full'} border-2 border-ink bg-clay`}>
-                            {it.place.star ? '★' : i + 1}
+                          <span className={`mt-0.5 flex h-6 w-6 flex-none items-center justify-center border-2 border-ink text-xs font-semibold ${it.place.star ? 'rounded-md' : 'rounded-full'}`} style={{ background: dayColor(d.index) }}>
+                            {i + 1}
                           </span>
                           <div className="flex min-w-0 flex-col gap-0.5">
-                            <span className="text-xs font-semibold tracking-wide text-ink-3">{slotLabel[it.slot].toUpperCase()} · about {it.place.hours_needed} h</span>
+                            <span className="text-xs font-semibold tracking-wide text-ink-3">{slotLabel[it.slot].toUpperCase()} · about {it.place.hours_needed} h{it.place.star ? ' · ★ best sight' : ''}</span>
                             <span className="font-semibold">{it.place.name}</span>
                             {it.place.note && <span className="text-sm text-ink-2">{it.place.note}</span>}
                             <span className="flex flex-wrap gap-x-3 text-[13px]">

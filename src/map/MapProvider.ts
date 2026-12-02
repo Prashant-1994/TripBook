@@ -7,6 +7,7 @@ export interface MapPin {
   title: string; // accessible name
   star?: boolean;
   active?: boolean;
+  color?: string; // fill for active pins; defaults to clay
 }
 
 export interface MapProps {

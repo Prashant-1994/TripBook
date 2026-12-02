@@ -142,8 +142,11 @@ export function buildItinerary(bundle: CountryBundle, input: PlanInput): Plan {
           }
         }
         if (input.pace === 'packed') {
-          const extra = autoDay(pool, new Set(used), input.styles, 1).find((it) => it.slot === 'afternoon');
-          if (extra) { used.add(extra.place.id); items.push(extra); }
+          // One extra stop, but only from the same part of town as the rest of the day.
+          const extra = pool
+            .filter((p) => !used.has(p.id) && km(p, centre) <= SWAP_RADIUS_KM && (p.best_time === 'afternoon' || p.best_time === 'any'))
+            .sort((a, b) => styleScore(b, input.styles) - styleScore(a, input.styles) || km(a, centre) - km(b, centre))[0];
+          if (extra) { used.add(extra.id); items.push({ slot: 'afternoon', place: extra }); }
         }
         items.sort((a, b) => SLOTS.indexOf(a.slot) - SLOTS.indexOf(b.slot));
       } else {

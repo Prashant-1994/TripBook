@@ -14,6 +14,7 @@ export const demoSource: DataSource = {
       places: seed.places,
       dishes: seed.dishes,
       restaurants: [],
+      dishRestaurants: [],
       hotels: [],
       listItems: seed.listItems,
       templates: seed.templates,

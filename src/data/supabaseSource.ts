@@ -38,6 +38,10 @@ export const supabaseSource: DataSource = {
       supabase.from('tours').select('*').in('city_id', cityIds).is('deleted_at', null),
     ]);
     const tourRows = must(tours) as CountryBundle['tours'];
+    const restaurantRows = must(restaurants) as CountryBundle['restaurants'];
+    const links = restaurantRows.length
+      ? must(await supabase.from('dish_restaurants').select('*').in('restaurant_id', restaurantRows.map((r) => r.id)))
+      : [];
     const stops = tourRows.length
       ? must(await supabase.from('tour_stops').select('*').in('tour_id', tourRows.map((t) => t.id)).is('deleted_at', null).order('position'))
       : [];
@@ -46,7 +50,8 @@ export const supabaseSource: DataSource = {
       cities: cityRows,
       places: must(places),
       dishes: must(dishes),
-      restaurants: must(restaurants),
+      restaurants: restaurantRows,
+      dishRestaurants: links as CountryBundle['dishRestaurants'],
       hotels: must(hotels),
       listItems: must(listItems),
       templates: must(templates),

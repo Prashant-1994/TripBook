@@ -73,7 +73,7 @@ export default function MapLibreMap({ pins, onPinClick, height = 420, ariaLabel,
       el.title = p.title;
       el.setAttribute('aria-label', p.title);
       el.textContent = p.label;
-      el.style.cssText = `width:${p.active ? 34 : 26}px;height:${p.active ? 34 : 26}px;border-radius:${p.star ? '6px' : '50%'};border:2px solid #1E2B2F;background:${p.active ? '#E07A4F' : '#fff'};font:600 12px Inter,sans-serif;color:#1E2B2F;cursor:pointer;`;
+      el.style.cssText = `width:${p.active ? 34 : 26}px;height:${p.active ? 34 : 26}px;border-radius:${p.star ? '6px' : '50%'};border:2px solid #1E2B2F;background:${p.active ? (p.color ?? '#E07A4F') : '#fff'};font:600 12px Inter,sans-serif;color:#1E2B2F;cursor:pointer;`;
       el.onclick = () => onPinClick?.(p.id);
       return new maplibregl.Marker({ element: el }).setLngLat([p.lng, p.lat]).addTo(m);
     });

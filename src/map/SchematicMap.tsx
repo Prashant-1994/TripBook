@@ -48,9 +48,9 @@ export default function SchematicMap({ pins, onPinClick, height = 420, ariaLabel
             <g key={p.id} onClick={() => onPinClick?.(p.id)} style={{ cursor: onPinClick ? 'pointer' : 'default' }}>
               <title>{p.title}</title>
               {p.star ? (
-                <rect x={c.x - r} y={c.y - r} width={r * 2} height={r * 2} rx="4" fill={p.active ? 'var(--color-clay)' : '#fff'} stroke="var(--color-ink)" strokeWidth="2" />
+                <rect x={c.x - r} y={c.y - r} width={r * 2} height={r * 2} rx="4" fill={p.active ? (p.color ?? 'var(--color-clay)') : '#fff'} stroke="var(--color-ink)" strokeWidth="2" />
               ) : (
-                <circle cx={c.x} cy={c.y} r={r} fill={p.active ? 'var(--color-clay)' : '#fff'} stroke="var(--color-ink)" strokeWidth="2" />
+                <circle cx={c.x} cy={c.y} r={r} fill={p.active ? (p.color ?? 'var(--color-clay)') : '#fff'} stroke="var(--color-ink)" strokeWidth="2" />
               )}
               <text x={c.x} y={c.y + 4.5} textAnchor="middle" fontSize="12.5" fontWeight="600" fill="var(--color-ink)">{p.label}</text>
             </g>
