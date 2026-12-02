@@ -16,11 +16,13 @@ export interface MapProps {
   ariaLabel: string;
 }
 
-export type MapProviderName = 'schematic' | 'protomaps' | 'maptiler';
+export type MapProviderName = 'openfreemap' | 'schematic' | 'protomaps' | 'maptiler';
 
 export function mapProvider(): MapProviderName {
   const v = import.meta.env.VITE_MAP_PROVIDER as string | undefined;
   if (v === 'protomaps' && import.meta.env.VITE_PMTILES_URL) return 'protomaps';
   if (v === 'maptiler' && import.meta.env.VITE_MAPTILER_KEY) return 'maptiler';
-  return 'schematic';
+  if (v === 'schematic') return 'schematic';
+  // Default: OpenFreeMap street map (free, no key, OpenStreetMap data)
+  return 'openfreemap';
 }
